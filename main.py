@@ -1,6 +1,7 @@
 import math
 import os
 import re
+import traceback
 
 from kivy.core.clipboard import Clipboard
 from kivy.core.window import Window
@@ -84,7 +85,7 @@ class BotonMovil(MDCard):
                 icon=icono,
                 theme_text_color="Custom",
                 text_color=color_texto,
-                font_size=sp(tamano_fuente),
+                icon_size=sp(tamano_fuente),
                 halign="center",
                 valign="middle",
             )
@@ -148,8 +149,7 @@ class PillSuperior(MDCard):
                 icon=icono,
                 theme_text_color="Custom",
                 text_color=color_texto,
-                font_size=sp(tamano_fuente + 3),
-                adaptive_size=True,
+                icon_size=sp(tamano_fuente + 3),
                 pos_hint={"center_y": 0.5},
             )
             self.add_widget(self.icono_widget)
@@ -178,41 +178,48 @@ class PillSuperior(MDCard):
 class CalculadoraApp(MDApp):
 
     def build(self):
-        self.title = "Calculadora Científica"
-        self.theme_cls.theme_style = "Dark"
-        self.theme_cls.primary_palette = "Indigo"
-        self.theme_cls.accent_palette = "Cyan"
+        try:
+            self.title = "Calculadora Científica"
+            self.theme_cls.theme_style = "Dark"
+            self.theme_cls.primary_palette = "Indigo"
+            self.theme_cls.accent_palette = "Cyan"
 
-        # Simular tamaño de pantalla móvil al ejecutar en escritorio
-        if platform not in ("android", "ios"):
-            Window.size = (390, 780)
+            if platform not in ("android", "ios"):
+                Window.size = (390, 780)
 
-        self.expresion = ""
-        self.entrada_actual = "0"
-        self.reiniciar_siguiente = False
-        self.es_grados = True
-        self.integral_en_grados = False
-        self.cientifica_visible = False
-        self.memoria = 0.0
-        self.botones_memoria = {}
-        self.ultimo_resultado_integral = None
-        self.filtro_historial = "todos"
-        self.botones_filtro_hist = {}
+            self.expresion = ""
+            self.entrada_actual = "0"
+            self.reiniciar_siguiente = False
+            self.es_grados = True
+            self.integral_en_grados = False
+            self.cientifica_visible = False
+            self.memoria = 0.0
+            self.botones_memoria = {}
+            self.ultimo_resultado_integral = None
+            self.filtro_historial = "todos"
+            self.botones_filtro_hist = {}
 
-        os.makedirs(self.user_data_dir, exist_ok=True)
-        self.bd = BaseDatos(
-            os.path.join(self.user_data_dir, "calculadora.db")
-        )
+            os.makedirs(self.user_data_dir, exist_ok=True)
+            self.bd = BaseDatos(
+                os.path.join(self.user_data_dir, "calculadora.db")
+            )
 
-        self.gestor_pantallas = MDScreenManager()
-        self.gestor_pantallas.add_widget(self._construir_pantalla_calculadora())
-        self.gestor_pantallas.add_widget(self._construir_pantalla_integral())
-        self.gestor_pantallas.add_widget(self._construir_pantalla_historial())
+            self.gestor_pantallas = MDScreenManager()
+            self.gestor_pantallas.add_widget(self._construir_pantalla_calculadora())
+            self.gestor_pantallas.add_widget(self._construir_pantalla_integral())
+            self.gestor_pantallas.add_widget(self._construir_pantalla_historial())
 
-        Window.bind(on_key_down=self._al_presionar_tecla_fisica)
-        self.consultar_historial(None)
+            Window.bind(on_key_down=self._al_presionar_tecla_fisica)
+            self.consultar_historial(None)
 
-        return self.gestor_pantallas
+            return self.gestor_pantallas
+        except Exception:
+            return MDLabel(
+                text=traceback.format_exc(),
+                theme_text_color="Custom",
+                text_color=(1, 0.3, 0.3, 1),
+                padding=[dp(16), dp(16)],
+            )
 
     def _crear_contenedor_movil(self):
         """Contenedor centrado con ancho máximo móvil para evitar estiramiento en escritorio."""
@@ -322,8 +329,6 @@ class CalculadoraApp(MDApp):
         btn_copiar = MDIconButton(
             icon="content-copy",
             icon_size=sp(17),
-            size_hint=(None, None),
-            size=(dp(28), dp(28)),
             theme_icon_color="Custom",
             icon_color=COLOR_TEXTO_SECUNDARIO,
             pos_hint={"center_y": 0.5},
@@ -398,7 +403,7 @@ class CalculadoraApp(MDApp):
             self.botones_memoria[texto_mem] = btn_mem
             fila_memoria.add_widget(btn_mem)
 
-        # --- Panel científico (ocultable sin superposición) ---
+        # --- Panel científico ---
         self.panel_cientifico = MDGridLayout(
             cols=5,
             size_hint_y=0.25,
@@ -498,7 +503,6 @@ class CalculadoraApp(MDApp):
         pantalla_int = MDScreen(name="integral", md_bg_color=COLOR_FONDO)
         layout_int = self._crear_contenedor_movil()
 
-        # --- Barra superior ---
         barra_int = MDBoxLayout(
             orientation="horizontal",
             size_hint_y=None,
@@ -546,7 +550,6 @@ class CalculadoraApp(MDApp):
             padding=[0, dp(2), 0, dp(12)],
         )
 
-        # --- Vista previa matemática en vivo ---
         tarjeta_preview = MDCard(
             orientation="horizontal",
             md_bg_color=COLOR_SUPERFICIE_ALT,
@@ -655,7 +658,6 @@ class CalculadoraApp(MDApp):
         tarjeta_preview.add_widget(col_preview_texto)
         tarjeta_preview.add_widget(self.btn_modo_integral)
 
-        # --- Tarjeta de formulario ---
         tarjeta_form = MDCard(
             orientation="vertical",
             md_bg_color=COLOR_SUPERFICIE,
@@ -683,7 +685,6 @@ class CalculadoraApp(MDApp):
             adaptive_height=True,
         )
 
-        # Chips rápidos de inserción matemática (2 filas × 5 columnas)
         chips_grid = MDGridLayout(
             cols=5,
             size_hint_y=None,
@@ -702,7 +703,6 @@ class CalculadoraApp(MDApp):
             )
             chips_grid.add_widget(btn_chip)
 
-        # Límites inferior y superior
         fila_limites = MDGridLayout(
             cols=2,
             size_hint_y=None,
@@ -724,7 +724,6 @@ class CalculadoraApp(MDApp):
         fila_limites.add_widget(self.txt_limite_a)
         fila_limites.add_widget(self.txt_limite_b)
 
-        # Presets rápidos de límites
         fila_presets = MDBoxLayout(
             orientation="horizontal",
             size_hint_y=None,
@@ -779,7 +778,6 @@ class CalculadoraApp(MDApp):
         tarjeta_form.add_widget(fila_presets)
         tarjeta_form.add_widget(btn_calcular_int)
 
-        # --- Tarjeta de resultado de integral ---
         self.tarjeta_resultado_int = MDCard(
             orientation="vertical",
             md_bg_color=COLOR_SUPERFICIE,
@@ -863,7 +861,6 @@ class CalculadoraApp(MDApp):
         pantalla_hist = MDScreen(name="historial", md_bg_color=COLOR_FONDO)
         layout_hist = self._crear_contenedor_movil()
 
-        # --- Barra superior de historial ---
         barra_hist = MDBoxLayout(
             orientation="horizontal",
             size_hint_y=None,
@@ -904,7 +901,6 @@ class CalculadoraApp(MDApp):
         barra_hist.add_widget(self.lbl_titulo_historial)
         barra_hist.add_widget(btn_limpiar)
 
-        # --- Filtros de historial ---
         barra_filtros = MDBoxLayout(
             orientation="horizontal",
             size_hint_y=None,
@@ -930,7 +926,6 @@ class CalculadoraApp(MDApp):
             barra_filtros.add_widget(pill_filtro)
         barra_filtros.add_widget(Widget(size_hint_x=1))
 
-        # --- Lista deslizable de cálculos ---
         self.lista_historial = MDBoxLayout(
             orientation="vertical",
             adaptive_height=True,
@@ -1021,7 +1016,6 @@ class CalculadoraApp(MDApp):
             .replace("π", "pi")
             .replace("√", "sqrt")
         )
-        # Multiplicación implícita segura (sin romper notación científica como 1e-3)
         expr = re.sub(r"(\d)(?![eE][+-]?\d)([a-zA-Z(])", r"\1*\2", expr)
         expr = re.sub(r"(\))([a-zA-Z0-9(])", r"\1*\2", expr)
         expr = re.sub(r"\b(x)\(", r"\1*(", expr)
@@ -1453,7 +1447,7 @@ class CalculadoraApp(MDApp):
                 MDIcon(
                     icon="history",
                     halign="center",
-                    font_size=sp(44),
+                    icon_size=sp(44),
                     theme_text_color="Custom",
                     text_color=COLOR_TEXTO_SECUNDARIO,
                     pos_hint={"center_x": 0.5},
@@ -1646,7 +1640,8 @@ class CalculadoraApp(MDApp):
         return False
 
     def on_stop(self):
-        self.bd.cerrar()
+        if hasattr(self, "bd"):
+            self.bd.cerrar()
 
 
 if __name__ == "__main__":
