@@ -16,12 +16,6 @@ jobs:
           echo "date=$(/bin/date -u "+%Y%m%d")" >> $GITHUB_OUTPUT
         shell: bash
 
-      - name: Cache Buildozer global directory
-        uses: actions/cache@v4
-        with:
-          path: .buildozer_global
-          key: buildozer-global-${{ hashFiles('buildozer.spec') }}
-
       - name: Cache Buildozer directory
         uses: actions/cache@v4
         with:
@@ -33,7 +27,18 @@ jobs:
         env:
           BUILDOZER_WARN_ON_ROOT: 0
         with:
-          args: -v android debug
+          entrypoint: /bin/bash
+          args: >
+            -c "
+            mkdir -p /github/workspace/.buildozer &&
+            rm -rf /home/user/.buildozer &&
+            ln -s /github/workspace/.buildozer /home/user/.buildozer &&
+            if [ ! -d /home/user/.buildozer/android/platform/android-sdk/build-tools/34.0.0 ]; then
+              buildozer -v android debug || true;
+              yes | /home/user/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --sdk_root=/home/user/.buildozer/android/platform/android-sdk 'build-tools;34.0.0' 'platforms;android-34';
+            fi &&
+            buildozer -v android debug
+            "
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
