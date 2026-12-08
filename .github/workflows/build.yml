@@ -30,6 +30,7 @@ jobs:
           entrypoint: /bin/bash
           args: >
             -c "
+            pip install 'cython<3.0' &&
             mkdir -p /github/workspace/.buildozer &&
             rm -rf $HOME/.buildozer &&
             ln -s /github/workspace/.buildozer $HOME/.buildozer &&
