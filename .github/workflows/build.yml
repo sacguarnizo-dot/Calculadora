@@ -22,24 +22,21 @@ jobs:
           path: .buildozer
           key: ${{ runner.os }}-${{ steps.get-date.outputs.date }}-${{ hashFiles('buildozer.spec') }}
 
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev
+          pip3 install --upgrade buildozer "cython==0.29.36" virtualenv
+
+      - name: Install Android Build-Tools 34.0.0
+        run: |
+          if [ ! -d "$HOME/.buildozer/android/platform/android-sdk/build-tools/34.0.0" ]; then
+            buildozer -v android debug || true
+            yes | $HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;34.0.0" "platforms;android-34"
+          fi
+
       - name: Build with Buildozer
-        uses: docker://kivy/buildozer:latest
-        env:
-          BUILDOZER_WARN_ON_ROOT: 0
-        with:
-          entrypoint: /bin/bash
-          args: >
-            -c "
-            pip install 'cython<3.0' &&
-            mkdir -p /github/workspace/.buildozer &&
-            rm -rf $HOME/.buildozer &&
-            ln -s /github/workspace/.buildozer $HOME/.buildozer &&
-            if [ ! -d $HOME/.buildozer/android/platform/android-sdk/build-tools/34.0.0 ]; then
-              buildozer -v android debug || true;
-              yes | $HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk 'build-tools;34.0.0' 'platforms;android-34';
-            fi &&
-            buildozer -v android debug
-            "
+        run: buildozer -v android debug
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
