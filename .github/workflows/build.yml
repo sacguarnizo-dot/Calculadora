@@ -31,11 +31,11 @@ jobs:
           args: >
             -c "
             mkdir -p /github/workspace/.buildozer &&
-            rm -rf /home/user/.buildozer &&
-            ln -s /github/workspace/.buildozer /home/user/.buildozer &&
-            if [ ! -d /home/user/.buildozer/android/platform/android-sdk/build-tools/34.0.0 ]; then
+            rm -rf $HOME/.buildozer &&
+            ln -s /github/workspace/.buildozer $HOME/.buildozer &&
+            if [ ! -d $HOME/.buildozer/android/platform/android-sdk/build-tools/34.0.0 ]; then
               buildozer -v android debug || true;
-              yes | /home/user/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --sdk_root=/home/user/.buildozer/android/platform/android-sdk 'build-tools;34.0.0' 'platforms;android-34';
+              yes | $HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk 'build-tools;34.0.0' 'platforms;android-34';
             fi &&
             buildozer -v android debug
             "
