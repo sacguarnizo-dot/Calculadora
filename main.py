@@ -85,7 +85,7 @@ class BotonMovil(MDCard):
                 icon=icono,
                 theme_text_color="Custom",
                 text_color=color_texto,
-                icon_size=sp(tamano_fuente),
+                font_size=sp(tamano_fuente),
                 halign="center",
                 valign="middle",
             )
@@ -149,7 +149,8 @@ class PillSuperior(MDCard):
                 icon=icono,
                 theme_text_color="Custom",
                 text_color=color_texto,
-                icon_size=sp(tamano_fuente + 3),
+                font_size=sp(tamano_fuente + 3),
+                adaptive_size=True,
                 pos_hint={"center_y": 0.5},
             )
             self.add_widget(self.icono_widget)
@@ -214,12 +215,16 @@ class CalculadoraApp(MDApp):
 
             return self.gestor_pantallas
         except Exception:
-            return MDLabel(
+            sv = MDScrollView()
+            lbl = MDLabel(
                 text=traceback.format_exc(),
                 theme_text_color="Custom",
                 text_color=(1, 0.3, 0.3, 1),
+                adaptive_height=True,
                 padding=[dp(16), dp(16)],
             )
+            sv.add_widget(lbl)
+            return sv
 
     def _crear_contenedor_movil(self):
         """Contenedor centrado con ancho máximo móvil para evitar estiramiento en escritorio."""
@@ -1447,7 +1452,7 @@ class CalculadoraApp(MDApp):
                 MDIcon(
                     icon="history",
                     halign="center",
-                    icon_size=sp(44),
+                    font_size=sp(44),
                     theme_text_color="Custom",
                     text_color=COLOR_TEXTO_SECUNDARIO,
                     pos_hint={"center_x": 0.5},
